@@ -1,9 +1,9 @@
 // ===== 設定(座標は 2160x3840 基準) =====
 var C={TIME:30,PEN:2,SP_RATE:0.07,PUBLIC_URL:'',SHARE:'判定ゲーム(仮)で{n}問正解!',TAG:'#判定ゲーム',
- card:[180,420,1980,1740],good:[120,2300,1050,3500],evil:[1110,2300,2040,3500],
+ card:[180,540,1980,1860],good:[120,2300,1050,3500],evil:[1110,2300,2040,3500],
  start:[480,2500,1680,2900],omake:[660,3050,1500,3350],
  score:[180,900,1980,1700],share:[380,2300,1780,2700],back:[180,2900,1050,3300],omake2:[1110,2900,1980,3300],
- go:[480,2800,1680,3200],band:[0,1780,2160,2260]};
+ go:[480,2800,1680,3200],band:[0,1960,2160,2680]};
 var KEY='judge_special_v1',$=function(i){return document.getElementById(i)},stage=$('stage');
 function playSound(n){} // 音は未実装。あとで中身を書く
 function fit(){stage.style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/2160,innerHeight/3840)+')'}
@@ -41,8 +41,8 @@ var st,deck,sp,cur,nxt,raf;
 function pick(){if(sp.length&&Math.random()<C.SP_RATE)return{s:sp.pop()};return deck.length?deck.pop():null}
 function begin(){if(!topics.length){toast('お題がありません');return}
  deck=shuffle(topics.slice());sp=shuffle([1,2,3,4]);st={sc:0,pen:0,t0:0,run:false,lock:0,pa:0};nxt=pick();nextCard();tick(0);show('s-game');
- var o=$('ov'),n=3;o.style.display='flex';o.textContent=n;playSound('start');
- var iv=setInterval(function(){n--;if(n>0)o.textContent=n;else{clearInterval(iv);o.style.display='none';st.t0=performance.now();st.run=true;raf=requestAnimationFrame(loop)}},700)}
+ var o=$('ov'),n=3;o.className='black';document.body.style.background='#000';o.style.display='flex';o.textContent=n;playSound('start');
+ var iv=setInterval(function(){n--;if(n>0)o.textContent=n;else{clearInterval(iv);o.style.display='none';o.className='';document.body.style.background='';st.t0=performance.now();st.run=true;raf=requestAnimationFrame(loop)}},700)}
 function nextCard(){cur=nxt;nxt=pick();if(!cur){finish();return}
  cardBox.innerHTML='';var c;
  if(cur.s){c=img('special_'+cur.s,'full img-a',C.card)}else{c=document.createElement('div');c.className='card';box(c,C.card);var L=cur.t.length;c.style.fontSize=(L<=12?130:L<=20?110:L<=26?92:80)+'px';c.textContent=cur.t}
