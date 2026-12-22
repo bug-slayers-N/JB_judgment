@@ -3,11 +3,11 @@ var C={TIME:30,PEN:2,SP_RATE:0.07,PUBLIC_URL:'',SHARE:'判定ゲーム(仮)で{n
  card:[180,540,1980,1860],good:[120,2300,1050,3500],evil:[1110,2300,2040,3500],
  start:[480,2500,1680,2900],omake:[660,3050,1500,3350],
  score:[180,900,1980,1700],share:[380,2300,1780,2700],back:[180,2900,1050,3300],omake2:[1110,2900,1980,3300],
- go:[480,2800,1680,3200],band:[0,1960,2160,2680]};
+ go:[480,2800,1680,3200],SPT:['デギズマンと名乗る','奴隷を買って雑用係にする','健康な人の腹を開いて閉じる','債務者や犯罪者を監禁する'],band:[0,1960,2160,2680]};
 var KEY='judge_special_v1',$=function(i){return document.getElementById(i)},stage=$('stage');
 function playSound(n){} // 音は未実装。あとで中身を書く
-function fit(){stage.style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/2160,innerHeight/3840)+')'}
-addEventListener('resize',fit);fit();
+function fit(){var w=$('wrap').clientWidth,h=$('wrap').clientHeight;stage.style.transform='translate(-50%,-50%) scale('+Math.min(w/2160,h/3840)+')'}
+addEventListener('resize',fit);addEventListener('orientationchange',function(){setTimeout(fit,200)});if(window.visualViewport)visualViewport.addEventListener('resize',fit);fit();
 function box(e,r){e.style.left=r[0]+'px';e.style.top=r[1]+'px';e.style.width=(r[2]-r[0])+'px';e.style.height=(r[3]-r[1])+'px'}
 function img(p,cls,r){var i=new Image();i.className=cls;i.src='assets/'+p+'.png';i.onerror=function(){var d=document.createElement('div');d.className=cls+' miss';d.textContent=p+'.png';box(d,r||[0,0,2160,3840]);i.replaceWith(d)};return i}
 function hit(par,r,fn,tgt){var d=document.createElement('div');d.className='hit';box(d,r);d.onpointerdown=function(e){e.preventDefault();if(tgt)tgt.classList.add('dn');fn()};d.onpointerup=d.onpointerleave=function(){if(tgt)tgt.classList.remove('dn')};par.appendChild(d);return d}
@@ -46,7 +46,7 @@ function begin(){if(!topics.length){toast('お題がありません');return}
 function nextCard(){cur=nxt;nxt=pick();if(!cur){finish();return}
  cardBox.innerHTML='';var c;
  if(cur.s){c=img('special_'+cur.s,'full img-a',C.card)}else{c=document.createElement('div');c.className='card';box(c,C.card);var L=cur.t.length;c.style.fontSize=(L<=12?130:L<=20?110:L<=26?92:80)+'px';c.textContent=cur.t}
- cardBox.appendChild(c);if(nxt&&nxt.s)new Image().src='assets/special_'+nxt.s+'.png'}
+ cardBox.appendChild(c);if(cur.s){var t=document.createElement('div');t.className='sptx';box(t,C.card);var sn=C.SPT[cur.s-1]||'',m=sn.length;t.style.fontSize=(m<=12?130:m<=20?110:m<=26?92:80)+'px';t.textContent=sn;cardBox.appendChild(t)}if(nxt&&nxt.s)new Image().src='assets/special_'+nxt.s+'.png'}
 function remain(){return C.TIME-(performance.now()-st.t0)/1000-st.pen}
 function tick(r){var h=$('hud');h.firstChild.nodeValue=st.sc;h.lastChild.textContent=Math.max(0,r===0?C.TIME:r).toFixed(1);
  $('bar').style.width=(1920*Math.max(0,r===0?1:r/C.TIME))+'px';var k=Math.ceil(3*(r===0?1:r/C.TIME));piles.forEach(function(p,i){p.style.display=(2-i)<k?'block':'none'})}
