@@ -1,9 +1,9 @@
 // ===== 設定(座標は 2160x3840 基準) =====
-var C={TIME:30,PEN:2,SP_RATE:0.07,PUBLIC_URL:'',SHARE:'判定ゲーム(仮)で{n}問正解!',TAG:'#判定ゲーム',
+var C={TIME:30,PEN:2,SP_RATE:0.07,PUBLIC_URL:'https://bug-slayers-n.github.io/JB_judgment/',SHARE:'【非公式】審判ゲームで{n}人を裁きました。君も聖夜の神を手伝おう！→{url}',
  card:[180,540,1980,1860],good:[120,2300,1050,3500],evil:[1110,2300,2040,3500],
- start:[480,2500,1680,2900],omake:[660,3050,1500,3350],
- score:[180,900,1980,1700],share:[380,2300,1780,2700],back:[180,2900,1050,3300],omake2:[1110,2900,1980,3300],
- go:[480,2800,1680,3200],SPT:['デギズマンと名乗る','奴隷を買って雑用係にする','健康な人の腹を開いて閉じる','債務者や犯罪者を監禁する'],band:[0,1960,2160,2680]};
+ start:[600,2800,1560,3120],
+ score:[180,900,1980,1700],share:[380,2300,1780,2700],back:[680,2900,1480,3300],
+ go:[480,2600,1680,3000],SPT:['デギズマンと名乗る','奴隷を買って雑用係にする','健康な人の腹を開いて閉じる','債務者や犯罪者を監禁する'],band:[0,1960,2160,2680]};
 var KEY='judge_special_v1',$=function(i){return document.getElementById(i)},stage=$('stage');
 function playSound(n){} // 音は未実装。あとで中身を書く
 function fit(){var w=$('wrap').clientWidth,h=$('wrap').clientHeight;stage.style.transform='translate(-50%,-50%) scale('+Math.min(w/2160,h/3840)+')'}
@@ -23,7 +23,7 @@ var mem=null;function recLoad(){if(mem)return mem;try{mem=JSON.parse(localStorag
  if(!mem||!mem.sp1)mem={sp1:{good:0,evil:0},sp2:{good:0,evil:0},sp3:{good:0,evil:0},sp4:{good:0,evil:0}};return mem}
 function rec(n,a){var d=recLoad();d['sp'+n][a==='善'?'good':'evil']++;try{localStorage.setItem(KEY,JSON.stringify(d))}catch(e){}}
 // ===== 画面づくり =====
-var T=$('s-title');T.appendChild(img('title','full'));hit(T,C.start,function(){show('s-help')});hit(T,C.omake,function(){toast('おまけは準備中です')});
+var T=$('s-title');T.appendChild(img('title','full'));var sb=hit(T,C.start,function(){show('s-help')});sb.id='st';sb.textContent='スタート';
 if(badLines.length){var w=document.createElement('div');w.id='warn';w.textContent='お題 '+badLines.join(',')+'行目が読めません';T.appendChild(w)}
 box($('go'),C.go);$('go').onpointerdown=function(){begin()};
 var G=$('s-game'),gi=img('btn_good','full'),ei=img('btn_evil','full');org(gi,C.good);org(ei,C.evil);
@@ -32,9 +32,9 @@ var cardBox=document.createElement('div');cardBox.className='full';G.appendChild
 G.insertAdjacentHTML('beforeend','<div id="hud">0<span>30.0</span></div><div id="bar"></div><div id="pen">-2秒</div><div id="cutbox"></div>');
 hit(G,C.good,function(){ans('善')},gi);hit(G,C.evil,function(){ans('悪')},ei);
 var R=$('s-res');R.appendChild(img('result','full'));var scEl=document.createElement('div');scEl.id='sc';box(scEl,C.score);R.appendChild(scEl);
-hit(R,C.share,share);hit(R,C.back,function(){show('s-title')});hit(R,C.omake2,function(){toast('おまけは準備中です')});
+hit(R,C.share,share);hit(R,C.back,function(){show('s-title')});
 function share(){var n=st?st.sc:0,u=C.PUBLIC_URL||location.href.split('#')[0].split('?')[0];
- window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(C.SHARE.replace('{n}',n)+' '+C.TAG)+'&url='+encodeURIComponent(u),'_blank')}
+ window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(C.SHARE.replace('{n}',n).replace('{url}',u)),'_blank')}
 show('s-title');
 // ===== ゲーム =====
 var st,deck,sp,cur,nxt,raf;
