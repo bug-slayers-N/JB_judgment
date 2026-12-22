@@ -30,3 +30,4 @@ html,body{margin:0;height:100%;overscroll-behavior:none;-webkit-text-size-adjust
 #ov.black{background:#000}
 #wrap{position:fixed;left:0;top:0;right:0;bottom:0;overflow:hidden;touch-action:none}
 .sptx{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:90px;line-height:1.35;font-weight:bold;color:#fff;-webkit-text-stroke:16px #2a1d4a;paint-order:stroke fill;pointer-events:none;animation:flip .18s}
+.card.red{color:#d01818}

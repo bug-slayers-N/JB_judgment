@@ -17,7 +17,7 @@ function toast(t){var e=$('toast');e.textContent=t;e.style.display='block';clear
 function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=a[i];a[i]=a[j];a[j]=t}return a}
 // ===== お題 =====
 var topics=[],badLines=[],seen={};
-TOPICS_TEXT.split('\n').forEach(function(l,i){l=l.trim();if(!l||l[0]==='#')return;var m=l.match(/^(善|悪)[|｜](.+)$/);if(!m){badLines.push(i+1);return}if(seen[m[2]])return;seen[m[2]]=1;topics.push({k:m[1],t:m[2].trim()})});
+TOPICS_TEXT.split('\n').forEach(function(l,i){l=l.trim();if(!l||l[0]==='#')return;var m=l.match(/^(善|悪)[|｜](.+)$/);if(!m){badLines.push(i+1);return}var tx=m[2].trim(),rd=tx[0]==='★';if(rd)tx=tx.slice(1).trim();if(seen[tx])return;seen[tx]=1;topics.push({k:m[1],t:tx,r:rd})});
 // ===== 記録(スペシャル) =====
 var mem=null;function recLoad(){if(mem)return mem;try{mem=JSON.parse(localStorage.getItem(KEY))}catch(e){}
  if(!mem||!mem.sp1)mem={sp1:{good:0,evil:0},sp2:{good:0,evil:0},sp3:{good:0,evil:0},sp4:{good:0,evil:0}};return mem}
@@ -45,7 +45,7 @@ function begin(){if(!topics.length){toast('お題がありません');return}
  var iv=setInterval(function(){n--;if(n>0)o.textContent=n;else{clearInterval(iv);o.style.display='none';o.className='';document.body.style.background='';st.t0=performance.now();st.run=true;raf=requestAnimationFrame(loop)}},700)}
 function nextCard(){cur=nxt;nxt=pick();if(!cur){finish();return}
  cardBox.innerHTML='';var c;
- if(cur.s){c=img('special_'+cur.s,'full img-a',C.card)}else{c=document.createElement('div');c.className='card';box(c,C.card);var L=cur.t.length;c.style.fontSize=(L<=12?130:L<=20?110:L<=26?92:80)+'px';c.textContent=cur.t}
+ if(cur.s){c=img('special_'+cur.s,'full img-a',C.card)}else{c=document.createElement('div');c.className='card'+(cur.r?' red':'');box(c,C.card);var L=cur.t.length;c.style.fontSize=(L<=12?130:L<=20?110:L<=26?92:80)+'px';c.textContent=cur.t}
  cardBox.appendChild(c);if(cur.s){var t=document.createElement('div');t.className='sptx';box(t,C.card);var sn=C.SPT[cur.s-1]||'',m=sn.length;t.style.fontSize=(m<=12?130:m<=20?110:m<=26?92:80)+'px';t.textContent=sn;cardBox.appendChild(t)}if(nxt&&nxt.s)new Image().src='assets/special_'+nxt.s+'.png'}
 function remain(){return C.TIME-(performance.now()-st.t0)/1000-st.pen}
 function tick(r){var h=$('hud');h.firstChild.nodeValue=st.sc;h.lastChild.textContent=Math.max(0,r===0?C.TIME:r).toFixed(1);
