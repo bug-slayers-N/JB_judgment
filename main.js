@@ -1,9 +1,9 @@
 // ===== 設定(座標は 2160x3840 基準) =====
 var C={TIME:30,PEN:2,SP_RATE:0.07,PUBLIC_URL:'https://bug-slayers-n.github.io/JB_judgment/',SHARE:'【非公式】審判ゲームで{n}人を裁きました。君も聖夜の神を手伝おう！→{url}',
  card:[180,540,1980,1860],good:[120,2300,1050,3500],evil:[1110,2300,2040,3500],
- start:[600,2800,1560,3120],
- rTitle:[430,240,1730,500],card:[180,540,1980,1860],score:[680,920,1480,1470],type:[430,1900,1730,2140],desc:[240,2200,1920,2710],back:[610,2860,1550,3100],share:[610,3190,1550,3420],
- go:[480,2600,1680,3000],SPT:['デギズマンと名乗る','奴隷を買って雑用係にする','健康な人の腹を開いて閉じる','債務者や犯罪者を監禁する'],band:[0,1960,2160,2680]};
+ start:[380,2820,1780,3110],
+ rTitle:[180,150,1980,400],score:[180,540,1980,1860],type:[180,1920,1980,2100],desc:[180,2120,1980,2580],back:[380,2660,1780,2950],share:[380,3020,1780,3310],
+ go:[380,2660,1780,2950],SPT:['デギズマンと名乗る','奴隷を買って雑用係にする','健康な人の腹を開いて閉じる','債務者や犯罪者を監禁する'],band:[0,1960,2160,2680]};
 var KEY='judge_special_v1',$=function(i){return document.getElementById(i)},stage=$('stage');
 function playSound(n){} // 音は未実装。あとで中身を書く
 function fit(){var w=$('wrap').clientWidth,h=$('wrap').clientHeight;stage.style.transform='translate(-50%,-50%) scale('+Math.min(w/2160,h/3840)+')'}
@@ -18,11 +18,11 @@ function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.random()*(i+1)|0,t=
 // ===== 審判タイプ =====
 var TYPES={
  mafutsu:{name:'真経津晨',card:1,desc:'飽きっぽいあなたの審判タイプは真経津晨。途中でめんどくさくなって適当にポチポチしてませんか？'},
- shishigami:{name:'獅子神敬一',card:2,desc:'比較的まともな感覚を持っているあなたの審判タイプは獅子神敬一。間違いのないキラキラを目指して頑張りましょう。'},
+ shishigami:{name:'獅子神敬一',card:2,desc:'比較的まともな感覚を持っているあなたの審判タイプは獅子神敬一。さらなるキラキラを目指して頑張りましょう。'},
  murasame:{name:'村雨礼二',card:3,desc:'冷徹に嘘や欺瞞と切り捨てるあなたの審判タイプは村雨礼二。紙に書き留め切れる程、人間は単純ではありませんよ！'},
  kano:{name:'叶黎明',card:4,desc:'倫理観が独特過ぎるあなたの審判タイプは叶黎明。オレの世界のルールはオレが決めるをやって許されるのは二次元だけです。'},
  tendo:{name:'天堂弓彦',card:5,desc:'審判を全く間違わずに行えるあなたの審判タイプは天堂弓彦。良き隣人として明日も素晴らしい一日をお過ごしください。'}};
-var LOW=10,TOP=20; // 正解がLOW以下は真経津。TOP以上で間違い0は天堂
+var LOW=14,TOP=20; // 正解がLOW以下は真経津。TOP以上で間違い0は天堂
 // score:正解数 / miss:間違えたお題の正しい答え(古い順) / good:「善」を選んだスペシャル番号(出た順)
 // ここでの増減はタイプ判定だけに使い、画面の人数は変えない
 function judge(score,miss,good){var n=score,m=miss.slice(),has=function(x){return good.indexOf(x)>=0};
@@ -54,15 +54,19 @@ G.insertAdjacentHTML('beforeend','<div id="hud">0<span>30.0</span></div><div id=
 hit(G,C.good,function(){ans('善')},gi);hit(G,C.evil,function(){ans('悪')},ei);
 var R=$('s-res');
 function part(id,r,text){var d=document.createElement('div');d.id=id;box(d,r);d.textContent=text||'';R.appendChild(d);return d}
-part('rh',C.rTitle,'RESULT');part('rbase',C.card);var rsp=part('rsp',[0,0,2160,3840]);rsp.className='full';
+part('rh',C.rTitle,'RESULT');var rsp=part('rsp',C.card);
 var scEl=part('sc',C.score),tyEl=part('rtype',C.type),dsEl=part('rdesc',C.desc);
-[['rback',C.back,'タイトルへ',function(){show('s-title')}],['rshare',C.share,'Xで布教する',share]].forEach(function(b){var d=hit(R,b[1],b[3]);d.id=b[0];d.textContent=b[2]});
+[['rback',C.back,'タイトルへ',function(){if(Date.now()>=backAt)show('s-title')}],['rshare',C.share,'Xで布教する',share]].forEach(function(b){var d=hit(R,b[1],b[3]);d.id=b[0];d.textContent=b[2]});
+var backAt=0,backT;
+function lockBack(){var b=$('rback');backAt=Date.now()+2000;b.classList.add('off');clearTimeout(backT);backT=setTimeout(function(){b.classList.remove('off')},2000)}
 function share(){var n=st?st.sc:0,u=C.PUBLIC_URL||location.href.split('#')[0].split('?')[0];
  window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(C.SHARE.replace('{n}',n).replace('{url}',u)),'_blank')}
 show('s-title');
 // ===== ゲーム =====
 var st,deck,sp,cur,nxt,raf;
-function pick(){if(sp.length&&Math.random()<C.SP_RATE)return{s:sp.pop()};return deck.length?deck.pop():null}
+function pick(){if(sp.length&&Math.random()<C.SP_RATE)return{s:sp.pop()};if(!deck.length)refill();return st.last=deck.pop()}
+// お題を使い切ったら混ぜ直してループ(同じお題が続けて出ないようにする)
+function refill(){deck=shuffle(topics.slice());var e=deck.length-1;if(e>0&&deck[e]===st.last){deck[e]=deck[0];deck[0]=st.last}}
 function begin(){if(!topics.length){toast('お題がありません');return}
  deck=shuffle(topics.slice());sp=shuffle([1,2,3,4]);st={miss:[],good:[],sc:0,pen:0,t0:0,run:false,lock:0,pa:0};nxt=pick();nextCard();tick(0);show('s-game');
  var o=$('ov'),n=3;o.className='black';$('wrap').classList.add('blk');o.style.display='flex';o.textContent=n;playSound('start');
@@ -81,9 +85,9 @@ function ans(a){if(!st||!st.run||!cur)return;var ok=cur.s?true:cur.k===a;
  else{st.miss.push(cur.k);st.pen+=C.PEN;cutin('ng');playSound('ng');var p=$('pen');p.classList.remove('on');void p.offsetWidth;p.classList.add('on')}
  if(remain()<=0){tick(0.0001);finish();return}nextCard()}
 function cutin(k){var b=$('cutbox');b.innerHTML='';var c=img('cutin_'+k,'cut '+(k==='ng'?'r':'l'),C.band);b.appendChild(c);setTimeout(function(){if(c.parentNode===b)b.innerHTML=''},950)}
-function finish(){if(!st.run&&st.done)return;st.run=false;st.done=1;cancelAnimationFrame(raf);playSound('end');scEl.innerHTML=st.sc+'<small>人</small>';
- var t=TYPES[judge(st.sc,st.miss,st.good)];tyEl.textContent='審判タイプ：《'+t.name+'》';dsEl.textContent=t.desc;
- rsp.innerHTML='';rsp.appendChild(img('special_'+t.card,'full',C.card));show('s-res')}
+function finish(){if(!st.run&&st.done)return;st.run=false;st.done=1;cancelAnimationFrame(raf);playSound('end');scEl.innerHTML='<b>'+st.sc+'<small>人</small></b>';
+ var t=TYPES[judge(st.sc,st.miss,st.good)];tyEl.innerHTML='<em>審判タイプ</em>《'+t.name+'》';dsEl.textContent=t.desc;
+ rsp.innerHTML='';rsp.appendChild(img('special_'+t.card,'art',[0,0,1800,1320]));show('s-res');lockBack()}
 // 画面を離れたら止める
 document.addEventListener('visibilitychange',function(){if(document.hidden&&st&&st.run){st.run=false;st.pa=performance.now();var o=$('ov');o.textContent='タップで再開';o.style.display='flex';
  o.onpointerdown=function(){o.style.display='none';o.onpointerdown=null;st.t0+=performance.now()-st.pa;st.run=true;raf=requestAnimationFrame(loop)}}});
