@@ -87,3 +87,5 @@ html,body{margin:0;height:100%;overscroll-behavior:none;-webkit-text-size-adjust
   radial-gradient(circle 55px at 700px 3250px,#c29a4595 0 55%,#c29a4548 72%,#c29a4500),
   radial-gradient(circle 65px at 1500px 3200px,#c29a4595 0 55%,#c29a4548 72%,#c29a4500)}
 #s-title .full{filter:drop-shadow(0 24px 34px #3b1a2a59)}
+/* 画面下の小さいクレジット */
+.credit{position:absolute;left:0;top:3660px;width:2160px;text-align:center;font-size:56px;font-weight:normal;color:#3d1a22;pointer-events:none}
