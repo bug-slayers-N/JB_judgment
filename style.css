@@ -40,8 +40,9 @@ html,body{margin:0;height:100%;overscroll-behavior:none;-webkit-text-size-adjust
 #rtype em{font-size:60px;letter-spacing:8px;margin-right:30px}
 #rdesc{font-size:74px;line-height:1.75;white-space:pre-line;padding:0 60px;color:#3d1a22}
 #rshare{font-size:110px;letter-spacing:10px;border-radius:200px;background:var(--wine);color:#fffaf0;border:5px solid var(--gold);box-shadow:inset 0 0 0 12px var(--wine),inset 0 0 0 15px var(--gold),0 24px 50px #3b1a2a40}
-#rback.off{opacity:.35;cursor:default}
-#rback{transition:opacity .3s;font-size:110px;letter-spacing:10px;border-radius:200px;border:5px solid var(--gold)}
+#rback.off,#rshare.off{opacity:.35;cursor:default}
+#rback,#rshare{transition:opacity .3s}
+#rback{font-size:110px;letter-spacing:10px;border-radius:200px;border:5px solid var(--gold)}
 #ov{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#000a;color:#fff;font:bold 300px sans-serif;text-align:center;z-index:9}
 #toast{position:absolute;left:300px;top:3500px;width:1560px;padding:40px;background:#000c;color:#fff;font:70px sans-serif;text-align:center;border-radius:40px;display:none;z-index:9}
 #warn{position:absolute;left:120px;top:192px;color:#ff8080;font:50px sans-serif}
@@ -51,3 +52,38 @@ html,body{margin:0;height:100%;overscroll-behavior:none;-webkit-text-size-adjust
 .sptx{position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;text-align:center;padding:90px;line-height:1.35;font-weight:bold;color:#2a1d4a;-webkit-text-stroke:8px #fff;paint-order:stroke fill;pointer-events:none;animation:flip .18s}
 .card.red{color:#d01818}
 .card,.sptx{white-space:pre-line}
+/* タイトル(透過画像 + bg.jpg):人物の周りに緑と赤の光の玉 */
+#wrap:has(#s-title.on){background:url(assets/bg.jpg) center/cover}
+#s-title::before{content:"";position:absolute;left:0;top:0;width:2160px;height:3840px;pointer-events:none;z-index:-1;background:
+  radial-gradient(circle 300px at 130px 1180px,#6e84209f 0 55%,#6e842048 72%,#6e842000),
+  radial-gradient(circle 210px at 470px 1420px,#6e84208a 0 55%,#6e842040 72%,#6e842000),
+  radial-gradient(circle 250px at 90px 1680px,#6e8420a7 0 55%,#6e842050 72%,#6e842000),
+  radial-gradient(circle 170px at 380px 1010px,#6e842084 0 55%,#6e842040 72%,#6e842000),
+  radial-gradient(circle 190px at 760px 1220px,#6e84207a 0 55%,#6e842038 72%,#6e842000),
+  radial-gradient(circle 160px at 900px 1560px,#6e842075 0 55%,#6e842038 72%,#6e842000),
+  radial-gradient(circle 280px at 220px 2150px,#6e8420bd 0 55%,#6e842058 72%,#6e842000),
+  radial-gradient(circle 260px at 120px 2750px,#6e8420a6 0 55%,#6e842050 72%,#6e842000),
+  radial-gradient(circle 190px at 560px 2950px,#6e842089 0 55%,#6e842040 72%,#6e842000),
+  radial-gradient(circle 200px at 180px 620px,#6e84206f 0 55%,#6e842030 72%,#6e842000),
+  radial-gradient(circle 170px at 420px 3150px,#6e842067 0 55%,#6e842030 72%,#6e842000),
+  radial-gradient(circle 300px at 2005px 1269px,#8c16289d 0 55%,#8c162848 72%,#8c162800),
+  radial-gradient(circle 210px at 1643px 1377px,#8c16288f 0 55%,#8c162840 72%,#8c162800),
+  radial-gradient(circle 250px at 2128px 1576px,#8c1628ba 0 55%,#8c162858 72%,#8c162800),
+  radial-gradient(circle 170px at 1823px 966px,#8c16289d 0 55%,#8c162848 72%,#8c162800),
+  radial-gradient(circle 190px at 1364px 1152px,#8c162882 0 55%,#8c162840 72%,#8c162800),
+  radial-gradient(circle 160px at 1280px 1637px,#8c162886 0 55%,#8c162840 72%,#8c162800),
+  radial-gradient(circle 280px at 1988px 2135px,#8c162899 0 55%,#8c162848 72%,#8c162800),
+  radial-gradient(circle 260px at 2057px 2726px,#8c1628a1 0 55%,#8c162850 72%,#8c162800),
+  radial-gradient(circle 190px at 1604px 2903px,#8c162876 0 55%,#8c162838 72%,#8c162800),
+  radial-gradient(circle 200px at 1980px 581px,#8c16286b 0 55%,#8c162830 72%,#8c162800),
+  radial-gradient(circle 170px at 1799px 3249px,#8c162870 0 55%,#8c162838 72%,#8c162800),
+  radial-gradient(circle 200px at 1080px 1180px,#c29a4595 0 55%,#c29a4548 72%,#c29a4500),
+  radial-gradient(circle 120px at 960px 1700px,#c29a4595 0 55%,#c29a4548 72%,#c29a4500),
+  radial-gradient(circle 90px at 1230px 1450px,#c29a4595 0 55%,#c29a4548 72%,#c29a4500),
+  radial-gradient(circle 60px at 620px 700px,#c29a4595 0 55%,#c29a4548 72%,#c29a4500),
+  radial-gradient(circle 75px at 1560px 760px,#c29a4595 0 55%,#c29a4548 72%,#c29a4500),
+  radial-gradient(circle 70px at 330px 2500px,#c29a4595 0 55%,#c29a4548 72%,#c29a4500),
+  radial-gradient(circle 80px at 1850px 2450px,#c29a4595 0 55%,#c29a4548 72%,#c29a4500),
+  radial-gradient(circle 55px at 700px 3250px,#c29a4595 0 55%,#c29a4548 72%,#c29a4500),
+  radial-gradient(circle 65px at 1500px 3200px,#c29a4595 0 55%,#c29a4548 72%,#c29a4500)}
+#s-title .full{filter:drop-shadow(0 24px 34px #3b1a2a59)}

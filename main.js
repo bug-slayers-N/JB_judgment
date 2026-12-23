@@ -22,7 +22,7 @@ var TYPES={
  murasame:{name:'村雨礼二',card:3,desc:'冷徹に嘘や欺瞞と切り捨てるあなたの審判タイプは村雨礼二。紙に書き留め切れる程、人間は単純ではありませんよ！'},
  kano:{name:'叶黎明',card:4,desc:'倫理観が独特過ぎるあなたの審判タイプは叶黎明。オレの世界のルールはオレが決めるをやって許されるのは二次元だけです。'},
  tendo:{name:'天堂弓彦',card:5,desc:'審判を全く間違わずに行えるあなたの審判タイプは天堂弓彦。良き隣人として明日も素晴らしい一日をお過ごしください。'}};
-var LOW=14,TOP=20; // 正解がLOW以下は真経津。TOP以上で間違い0は天堂
+var LOW=15,TOP=20; // 正解がLOW以下は真経津。TOP以上で間違い0は天堂
 // score:正解数 / miss:間違えたお題の正しい答え(古い順) / good:「善」を選んだスペシャル番号(出た順)
 // ここでの増減はタイプ判定だけに使い、画面の人数は変えない
 function judge(score,miss,good){var n=score,m=miss.slice(),has=function(x){return good.indexOf(x)>=0};
@@ -56,9 +56,10 @@ var R=$('s-res');
 function part(id,r,text){var d=document.createElement('div');d.id=id;box(d,r);d.textContent=text||'';R.appendChild(d);return d}
 part('rh',C.rTitle,'RESULT');var rsp=part('rsp',C.card);
 var scEl=part('sc',C.score),tyEl=part('rtype',C.type),dsEl=part('rdesc',C.desc);
-[['rback',C.back,'タイトルへ',function(){if(Date.now()>=backAt)show('s-title')}],['rshare',C.share,'Xで布教する',share]].forEach(function(b){var d=hit(R,b[1],b[3]);d.id=b[0];d.textContent=b[2]});
-var backAt=0,backT;
-function lockBack(){var b=$('rback');backAt=Date.now()+2000;b.classList.add('off');clearTimeout(backT);backT=setTimeout(function(){b.classList.remove('off')},2000)}
+[['rback',C.back,'タイトルへ',function(){if(Date.now()>=openAt)show('s-title')}],['rshare',C.share,'Xで布教する',function(){if(Date.now()>=openAt)share()}]].forEach(function(b){var d=hit(R,b[1],b[3]);d.id=b[0];d.textContent=b[2]});
+// リザルトの2つのボタンは、表示から LAG ミリ秒後に有効になる
+var LAG=1500,openAt=0,lagT;
+function lockBtns(){var bs=[$('rback'),$('rshare')];openAt=Date.now()+LAG;bs.forEach(function(b){b.classList.add('off')});clearTimeout(lagT);lagT=setTimeout(function(){bs.forEach(function(b){b.classList.remove('off')})},LAG)}
 function share(){var n=st?st.sc:0,u=C.PUBLIC_URL||location.href.split('#')[0].split('?')[0];
  window.open('https://twitter.com/intent/tweet?text='+encodeURIComponent(C.SHARE.replace('{n}',n).replace('{url}',u)),'_blank')}
 show('s-title');
@@ -87,7 +88,7 @@ function ans(a){if(!st||!st.run||!cur)return;var ok=cur.s?true:cur.k===a;
 function cutin(k){var b=$('cutbox');b.innerHTML='';var c=img('cutin_'+k,'cut '+(k==='ng'?'r':'l'),C.band);b.appendChild(c);setTimeout(function(){if(c.parentNode===b)b.innerHTML=''},950)}
 function finish(){if(!st.run&&st.done)return;st.run=false;st.done=1;cancelAnimationFrame(raf);playSound('end');scEl.innerHTML='<b>'+st.sc+'<small>人</small></b>';
  var t=TYPES[judge(st.sc,st.miss,st.good)];tyEl.innerHTML='<em>審判タイプ</em>《'+t.name+'》';dsEl.textContent=t.desc;
- rsp.innerHTML='';rsp.appendChild(img('special_'+t.card,'art',[0,0,1800,1320]));show('s-res');lockBack()}
+ rsp.innerHTML='';rsp.appendChild(img('special_'+t.card,'art',[0,0,1800,1320]));show('s-res');lockBtns()}
 // 画面を離れたら止める
 document.addEventListener('visibilitychange',function(){if(document.hidden&&st&&st.run){st.run=false;st.pa=performance.now();var o=$('ov');o.textContent='タップで再開';o.style.display='flex';
  o.onpointerdown=function(){o.style.display='none';o.onpointerdown=null;st.t0+=performance.now()-st.pa;st.run=true;raf=requestAnimationFrame(loop)}}});
