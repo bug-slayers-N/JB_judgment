@@ -5,7 +5,11 @@ var C={TIME:30,PEN:2,SP_RATE:0.07,PUBLIC_URL:'https://bug-slayers-n.github.io/JB
  rTitle:[180,150,1980,400],score:[180,540,1980,1860],type:[180,1920,1980,2100],desc:[180,2120,1980,2580],back:[380,2660,1780,2950],share:[380,3020,1780,3310],
  go:[380,2660,1780,2950],SPT:['デギズマンと名乗る','奴隷を買って雑用係にする','健康な人の腹を開いて閉じる','債務者や犯罪者を監禁する'],band:[0,1960,2160,2680]};
 var KEY='judge_special_v1',$=function(i){return document.getElementById(i)},stage=$('stage');
-function playSound(n){} // 効果音は未実装。あとで中身を書く
+// 効果音(ok:成功 / ng:失敗)。連打しても遅れないように Web Audio で鳴らす
+var AC=window.AudioContext||window.webkitAudioContext,ac=AC?new AC():null,se={};
+if(ac)['ok','ng'].forEach(function(n){fetch('assets/se_'+n+'.mp3').then(function(r){return r.arrayBuffer()}).then(function(b){ac.decodeAudioData(b,function(d){se[n]=d},function(){})}).catch(function(){})});
+function seWake(){if(ac&&ac.state!=='running')ac.resume()}
+function playSound(n){if(!se[n])return;seWake();var s=ac.createBufferSource();s.buffer=se[n];s.connect(ac.destination);s.start()}
 var bgm=new Audio('assets/bgm.mp3');bgm.preload='auto';
 function bgmPlay(){var p=bgm.play();if(p)p.catch(function(){})}
 // スマホはタップ操作の中で一度再生しないと後から鳴らせないので、無音で準備する
@@ -52,7 +56,7 @@ function rec(n,a){var d=recLoad();d['sp'+n][a==='善'?'good':'evil']++;try{local
 var T=$('s-title');T.appendChild(img('title','full'));var sb=hit(T,C.start,function(){show('s-help')});sb.id='st';sb.textContent='スタート';
 if(badLines.length){var w=document.createElement('div');w.id='warn';w.textContent='お題 '+badLines.join(',')+'行目が読めません';T.appendChild(w)}
 box($('go'),C.go);// 音を鳴らせるように、指を離した時に開始(タイトルからの押しっぱなしは無視)
-var goDown=false;$('go').onpointerdown=function(){goDown=true};$('go').onpointerup=function(){if(goDown){goDown=false;begin()}};$('go').onpointercancel=$('go').onpointerleave=function(){goDown=false};
+var goDown=false;$('go').onpointerdown=function(){goDown=true};$('go').onpointerup=function(){if(goDown){goDown=false;seWake();begin()}};$('go').onpointercancel=$('go').onpointerleave=function(){goDown=false};
 var G=$('s-game'),gi=img('btn_good','full'),ei=img('btn_evil','full');org(gi,C.good);org(ei,C.evil);
 var piles=[3,2,1].map(function(i){var p=document.createElement('div');p.className='pile';box(p,[C.card[0]+i*30,C.card[1]+i*30,C.card[2]+i*30,C.card[3]+i*30]);G.appendChild(p);return p});
 var cardBox=document.createElement('div');cardBox.className='full';G.appendChild(cardBox);G.appendChild(gi);G.appendChild(ei);
@@ -98,7 +102,8 @@ function finish(){if(!st.run&&st.done)return;st.run=false;st.done=1;cancelAnimat
  rsp.innerHTML='';rsp.appendChild(img('special_'+t.card,'art',[0,0,1800,1320]));show('s-res');lockBtns()}
 // 画面を離れたら止める
 document.addEventListener('visibilitychange',function(){if(document.hidden&&st&&st.run){st.run=false;st.pa=performance.now();bgm.pause();var o=$('ov');o.textContent='タップで再開';o.style.display='flex';
- o.onpointerdown=function(){o.style.display='none';o.onpointerdown=null;st.t0+=performance.now()-st.pa;st.run=true;bgmPlay();raf=requestAnimationFrame(loop)}}});
+ o.onpointerdown=function(){seWake();o.style.display='none';o.onpointerdown=null;st.t0+=performance.now()-st.pa;st.run=true;bgmPlay();raf=requestAnimationFrame(loop)}}});
+addEventListener('pointerup',seWake);
 addEventListener('keydown',function(e){if(e.key==='ArrowLeft')ans('善');if(e.key==='ArrowRight')ans('悪')});
 
 function fsz(t){var L=t.split('\n'),m=Math.max.apply(null,L.map(function(x){return x.length}));if(L.length>1)return Math.max(70,Math.min(130,Math.floor(1560/m)));var n=t.length;return n<=12?130:n<=20?110:n<=26?92:80}
